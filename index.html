@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mainframes DB Reports</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <i class="fas fa-database header-icon"></i>
+                <h1>Mainframes DB Reports</h1>
+            </div>
+            <div class="header-right">
+                <div class="datetime-info">
+                    <div class="current-time">
+                        <i class="far fa-clock"></i>
+                        <span id="currentDateTime"></span>
+                    </div>
+                    <div class="last-refresh">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Last Refresh: <span id="lastRefresh"></span></span>
+                    </div>
+                </div>
+                <div class="environment-selector">
+                    <label for="environment">Environment:</label>
+                    <select id="environment">
+                        <option value="production">Production</option>
+                        <option value="test">Test</option>
+                        <option value="qa">QA</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search Storage Group / Database / Volume">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+        <!-- KPI Summary Cards -->
+        <section class="kpi-section">
+            <h2 class="section-title">Key Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon blue">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Total Storage Groups</h3>
+                        <p class="kpi-value" id="totalCapacity">0</p>
+                        <span class="kpi-trend neutral">
+                            <i class="fas fa-minus"></i> 0%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon orange">
+                        <i class="fas fa-hdd"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Total Volumes</h3>
+                        <p class="kpi-value" id="usedStorage">0</p>
+                        <span class="kpi-trend neutral">
+                            <i class="fas fa-minus"></i> 0%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon purple">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Total Databases</h3>
+                        <p class="kpi-value" id="availableStorage">0</p>
+                        <span class="kpi-trend neutral">
+                            <i class="fas fa-minus"></i> 0%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Healthy Objects</h3>
+                        <p class="kpi-value" id="totalDatabases">0</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 5%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon yellow">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Warning Objects</h3>
+                        <p class="kpi-value" id="totalTablespaces">0</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 12%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon red">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Critical Objects</h3>
+                        <p class="kpi-value" id="thresholdCrossed">0</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 15%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon teal">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>High Extent Databases</h3>
+                        <p class="kpi-value" id="criticalAlerts">0</p>
+                        <span class="kpi-trend up">
+                            <i class="fas fa-arrow-up"></i> 8%
+                        </span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon indigo">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Available Capacity</h3>
+                        <p class="kpi-value" id="dailyGrowth">0M</p>
+                        <span class="kpi-trend down">
+                            <i class="fas fa-arrow-down"></i> 2.5%
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Storage Utilization Overview -->
+        <section class="visualization-section">
+            <h2 class="section-title">Storage Utilization Overview</h2>
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Storage Group Free Space Distribution</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Health Status Distribution</h3>
+                    <canvas id="donutChart"></canvas>
+                </div>
+                <div class="chart-card full-width">
+                    <h3>Top Databases by Extent Count</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="chart-card full-width">
+                    <h3>Storage Group Utilization (Used vs Free Cylinders)</h3>
+                    <canvas id="stackedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historical Trends -->
+        <section class="visualization-section">
+            <h2 class="section-title">Historical Trends</h2>
+            <div class="chart-grid">
+                <div class="chart-card full-width">
+                    <h3>Storage Utilization Trend (Last 30 Days)</h3>
+                    <canvas id="dailyTrendChart"></canvas>
+                </div>
+                <div class="chart-card full-width">
+                    <h3>Storage Group Utilization Comparison</h3>
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Threshold Monitoring -->
+        <section class="threshold-section">
+            <h2 class="section-title">Threshold Monitoring</h2>
+            <div class="threshold-grid">
+                <div class="threshold-card healthy">
+                    <div class="threshold-header">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Healthy (<70%)</h3>
+                    </div>
+                    <div class="threshold-count" id="healthyCount">0</div>
+                    <div class="threshold-list" id="healthyList"></div>
+                </div>
+                <div class="threshold-card warning">
+                    <div class="threshold-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Warning (70-85%)</h3>
+                    </div>
+                    <div class="threshold-count" id="warningCount">0</div>
+                    <div class="threshold-list" id="warningList"></div>
+                </div>
+                <div class="threshold-card critical">
+                    <div class="threshold-header">
+                        <i class="fas fa-times-circle"></i>
+                        <h3>Critical (>85%)</h3>
+                    </div>
+                    <div class="threshold-count" id="criticalCount">0</div>
+                    <div class="threshold-list" id="criticalList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts and Anomalies -->
+        <section class="alerts-section">
+            <h2 class="section-title">Alerts and Anomalies</h2>
+            <div class="alerts-container" id="alertsContainer">
+                <!-- Alerts will be dynamically populated -->
+            </div>
+        </section>
+
+        <!-- AI Insights Panel -->
+        <section class="ai-insights-section">
+            <h2 class="section-title">
+                <i class="fas fa-brain"></i> AI-Powered Insights
+            </h2>
+            <div class="insights-container" id="insightsContainer">
+                <!-- AI insights will be dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Drill-down Navigation -->
+        <section class="drilldown-section">
+            <h2 class="section-title">Detailed Object Explorer</h2>
+            <div class="drilldown-container">
+                <div class="drilldown-nav">
+                    <button class="nav-btn active" data-level="storagegroup">Storage Groups</button>
+                    <button class="nav-btn" data-level="database">Databases</button>
+                    <button class="nav-btn" data-level="tablespace">Volumes</button>
+                </div>
+                <div class="drilldown-content">
+                    <table class="data-table" id="drilldownTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Current Size</th>
+                                <th>Max Size</th>
+                                <th>Utilization %</th>
+                                <th>Growth Trend</th>
+                                <th>Last Update</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drilldownTableBody">
+                            <!-- Data will be dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Integration -->
+        <section class="report-section">
+            <h2 class="section-title">Report Integration</h2>
+            <div class="report-container">
+                <div class="report-info">
+                    <p><i class="fas fa-info-circle"></i> Data source: Daily mainframe job outputs generated at 6:00 AM EST</p>
+                </div>
+                <div class="report-actions">
+                    <div class="upload-section">
+                        <label for="fileUpload" class="upload-btn">
+                            <i class="fas fa-upload"></i> Upload Report File
+                        </label>
+                        <input type="file" id="fileUpload" accept=".txt,.csv,.dat" style="display: none;">
+                        <span id="fileName" class="file-name"></span>
+                    </div>
+                    <button class="action-btn" id="readDatasetBtn">
+                        <i class="fas fa-folder-open"></i> Read Report Dataset
+                    </button>
+                    <button class="action-btn refresh" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Manual Refresh
+                    </button>
+                    <div class="auto-refresh">
+                        <label>
+                            <input type="checkbox" id="autoRefresh">
+                            Auto-refresh every 30 minutes
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <p>Powered by Mainframe Storage Intelligence Dashboard</p>
+        <p>© 2025 Enterprise Storage Management System</p>
+    </footer>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">Object Details</h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

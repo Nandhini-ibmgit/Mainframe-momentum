@@ -1,0 +1,72 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMPLE-PROGRAM.
+       AUTHOR. TEST-USER.
+       DATE-WRITTEN. 2026-05-21.
+      *****************************************************************
+      * SAMPLE COBOL PROGRAM FOR TESTING THE DEBUGGER                *
+      * THIS PROGRAM DEMONSTRATES VARIOUS COBOL CONSTRUCTS            *
+      *****************************************************************
+       
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. IBM-370.
+       OBJECT-COMPUTER. IBM-370.
+       
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-COUNTER           PIC 9(4) VALUE 0.
+       01  WS-TOTAL             PIC 9(6) VALUE 0.
+       01  WS-AVERAGE           PIC 9(4)V99 VALUE 0.
+       01  WS-INDEX             PIC 9(2) VALUE 1.
+       01  WS-MAX-RECORDS       PIC 9(4) VALUE 100.
+       01  WS-RECORD-COUNT      PIC 9(4) VALUE 0.
+       01  WS-TEMP              PIC 9(6) VALUE 0.
+       
+       PROCEDURE DIVISION.
+       MAIN-PROCESS.
+           DISPLAY 'PROGRAM STARTED'.
+           MOVE 0 TO WS-COUNTER.
+           PERFORM INITIALIZE-VALUES.
+           PERFORM CALCULATE-TOTAL.
+           PERFORM COMPUTE-AVERAGE.
+           PERFORM PRINT-RESULTS.
+           DISPLAY 'PROGRAM COMPLETED'.
+           STOP RUN.
+       
+       INITIALIZE-VALUES.
+           MOVE 0 TO WS-COUNTER.
+           MOVE 0 TO WS-TOTAL.
+           MOVE 1 TO WS-INDEX.
+           MOVE 0 TO WS-RECORD-COUNT.
+           DISPLAY 'VALUES INITIALIZED'.
+       
+       CALCULATE-TOTAL.
+           PERFORM VARYING WS-INDEX FROM 1 BY 1 
+                   UNTIL WS-INDEX > 10
+               ADD WS-INDEX TO WS-TOTAL
+               ADD 1 TO WS-COUNTER
+               MOVE WS-COUNTER TO WS-RECORD-COUNT
+           END-PERFORM.
+           DISPLAY 'CALCULATION COMPLETED'.
+       
+       COMPUTE-AVERAGE.
+           IF WS-COUNTER > 0
+               COMPUTE WS-AVERAGE = WS-TOTAL / WS-COUNTER
+               DISPLAY 'AVERAGE COMPUTED'
+           ELSE
+               MOVE 0 TO WS-AVERAGE
+               DISPLAY 'NO RECORDS TO AVERAGE'
+           END-IF.
+       
+       PRINT-RESULTS.
+           DISPLAY 'RESULTS:'.
+           DISPLAY 'TOTAL: ' WS-TOTAL.
+           DISPLAY 'COUNTER: ' WS-COUNTER.
+           DISPLAY 'AVERAGE: ' WS-AVERAGE.
+           DISPLAY 'RECORD COUNT: ' WS-RECORD-COUNT.
+           
+       VALIDATE-DATA.
+           IF WS-COUNTER > WS-MAX-RECORDS
+               DISPLAY 'WARNING: COUNTER EXCEEDS MAX'
+               MOVE WS-MAX-RECORDS TO WS-COUNTER
+           END-IF.
